@@ -220,7 +220,7 @@
       position: fixed;
       left: -10000px;
       top: -10000px;
-      visibility: hidden;
+      opacity: 0;
       pointer-events: none;
     }
 
@@ -288,7 +288,7 @@
     </div>
 
     <div id="status-box" class="status-box">
-      Ajusta el encuadre dentro del recuadro blanco. Las casas de Monagas cargan con detalle a partir de zoom 14.
+      Cargando mapa de Monagas...
     </div>
 
     <button id="btn-export-png" class="btn-export">Descargar PNG Alta Resolución (300 DPI)</button>
@@ -310,7 +310,7 @@
 
   <script>
     // =========================================================================
-    // 1. FUENTES DE DATOS (TU PMTILES DE MONAGAS EN GITHUB PAGES + OPENFREEMAP)
+    // 1. FUENTES DE DATOS (PMTILES DE MONAGAS EN GITHUB PAGES + OPENFREEMAP)
     // =========================================================================
     const OVERTURE_BUILDINGS_URL =
       'pmtiles://https://gilber152.github.io/datos-monagas/monagas-buildings.pmtiles';
@@ -468,7 +468,7 @@
     }
 
     // =========================================================================
-    // 3. INICIALIZACIÓN DEL MAPA CENTRADO EN MONAGAS Y MARCO DE HOJA
+    // 3. INICIALIZACIÓN DEL MAPA (SIN COLISIÓN CON window.map)
     // =========================================================================
     const elWorkspace = document.getElementById('workspace');
     const elFrame = document.getElementById('sheet-frame');
@@ -482,6 +482,8 @@
     const elSheetMeta = document.getElementById('sheet-meta');
     const elCoordsMeta = document.getElementById('coords-meta');
 
+    let mapInstance = null;
+
     function fitSheetFrame() {
       const spec = PAPER_SPECS[elFormat.value];
       const availW = Math.max(300, elWorkspace.clientWidth - 48);
@@ -492,7 +494,7 @@
       elFrame.style.height = `${Math.floor(spec.h * scale)}px`;
       elSheetMeta.textContent = spec.name;
 
-      if (window.map) window.map.resize();
+      if (mapInstance) mapInstance.resize();
     }
 
     fitSheetFrame();
@@ -506,7 +508,7 @@
       dragRotate: false,
       attributionControl: false
     });
-    window.map = map;
+    mapInstance = map;
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -527,8 +529,15 @@
 
     map.on('move', updateMapInfo);
     map.on('load', updateMapInfo);
-    window.addEventListener('resize', fitSheetFrame);
+    map.on('error', (e) => {
+      const msg = e?.error?.message || '';
+      if (msg.includes('pmtiles') || msg.includes('404') || e?.sourceId === 'overture-buildings') {
+        elStatus.className = 'status-box warn';
+        elStatus.textContent = 'Aviso: no se pudo cargar monagas-buildings.pmtiles desde GitHub Pages. Verifica que GitHub Pages esté activo en tu repositorio datos-monagas.';
+      }
+    });
 
+    window.addEventListener('resize', fitSheetFrame);
     elFormat.addEventListener('change', fitSheetFrame);
 
     function refreshStyle() {
@@ -644,7 +653,7 @@
             clearTimeout(timer);
             resolve();
           });
-          exportMap.once('error', (e) => {
+          exportMap.on('error', (e) => {
             console.warn('Aviso en exportación:', e?.error?.message || e);
           });
         });
