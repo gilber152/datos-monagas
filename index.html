@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de Croquis 300 DPI — Monagas (Overture + OSM)</title>
+  <title>Generador de Croquis Detallado 300 DPI — Monagas</title>
 
   <link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
@@ -27,17 +27,17 @@
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       overflow: hidden;
     }
 
     aside {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       overflow-y: auto;
     }
 
@@ -48,32 +48,67 @@
     }
 
     .subtitle {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.35;
       margin-top: 2px;
+    }
+
+    .source-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .source-badge.ok {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .source-badge.fallback {
+      border-color: #f59e0b;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .source-badge.err {
+      border-color: #ef4444;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.08);
     }
 
     .group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #cbd5e1;
     }
 
     input[type="text"], select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #0f172a;
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       outline: none;
     }
 
@@ -112,7 +147,7 @@
       background: #22c55e;
       color: #052e16;
       padding: 11px 14px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .btn-export:hover:not(:disabled) { background: #4ade80; }
@@ -129,14 +164,14 @@
       background: #0f172a;
       border: 1px solid var(--border);
       border-radius: 6px;
-      max-height: 170px;
+      max-height: 155px;
       overflow-y: auto;
       display: none;
     }
 
     #search-results li {
-      padding: 8px 10px;
-      font-size: 0.78rem;
+      padding: 7px 10px;
+      font-size: 0.77rem;
       border-bottom: 1px solid #1e293b;
       cursor: pointer;
       line-height: 1.3;
@@ -145,22 +180,33 @@
     #search-results li:last-child { border-bottom: none; }
     #search-results li:hover { background: #1e293b; color: var(--accent); }
 
-    .check-row {
+    .checks-box {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .status-box {
-      font-size: 0.78rem;
+      flex-direction: column;
+      gap: 6px;
       padding: 9px 10px;
       border-radius: 6px;
       background: #0f172a;
       border: 1px solid var(--border);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .status-box {
+      font-size: 0.76rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid var(--border);
       color: #cbd5e1;
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     .status-box.warn {
@@ -174,7 +220,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 22px;
+      padding: 20px;
       background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
       overflow: hidden;
     }
@@ -208,7 +254,7 @@
       top: 10px;
       left: 10px;
       z-index: 5;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #f8fafc;
       font-size: 0.74rem;
       padding: 5px 9px;
@@ -239,14 +285,18 @@
 <body>
   <aside>
     <div>
-      <h1>Croquis Urbano 300 DPI</h1>
-      <p class="subtitle">Vías de OpenStreetMap + Casas de Monagas (PMTiles propio) para imprimir limpio.</p>
+      <h1>Croquis Urbano Detallado 300 DPI</h1>
+      <p class="subtitle">Vías, veredas, casas (Overture + OSM) y referencias urbanas listas para imprimir.</p>
+    </div>
+
+    <div id="source-badge" class="source-badge">
+      Verificando capa de casas...
     </div>
 
     <div class="group">
       <label for="search-input">1. Buscar sector en Monagas o Venezuela</label>
       <div class="search-row">
-        <input id="search-input" type="text" placeholder="Ej: Tipuro, Maturín / Aragua de Maturín" />
+        <input id="search-input" type="text" placeholder="Ej: Brisas del Morichal, Maturín" />
         <button id="btn-search" class="btn-primary">Ir</button>
       </div>
       <ul id="search-results"></ul>
@@ -262,37 +312,58 @@
       </select>
     </div>
 
-    <div class="group">
-      <label for="croquis-style">3. Estilo de croquis</label>
-      <select id="croquis-style">
-        <option value="cadastral">Catastral B&amp;N (vías con borde + casas grises)</option>
-        <option value="solid">Líneas Sólidas (vías negras + casas grises)</option>
-        <option value="toner">Solo Contornos (ahorro de tinta/tóner)</option>
-      </select>
+    <div class="row-2">
+      <div class="group">
+        <label for="croquis-style">3. Estilo de vías</label>
+        <select id="croquis-style">
+          <option value="cadastral">Catastral (borde)</option>
+          <option value="solid">Líneas sólidas</option>
+          <option value="toner">Solo contornos</option>
+        </select>
+      </div>
+      <div class="group">
+        <label for="house-contrast">Contraste casas</label>
+        <select id="house-contrast">
+          <option value="medium" selected>Medio (nítido)</option>
+          <option value="dark">Oscuro (fotocopia)</option>
+          <option value="light">Suave (ahorro)</option>
+        </select>
+      </div>
     </div>
 
     <div class="group">
       <label for="map-title">4. Título en la hoja (opcional)</label>
-      <input id="map-title" type="text" placeholder="Ej: Croquis Sector Tipuro - Maturín" />
+      <input id="map-title" type="text" placeholder="Ej: Croquis Brisas del Morichal - Maturín" />
     </div>
 
     <div class="group">
-      <label class="check-row">
-        <input id="toggle-labels" type="checkbox" checked />
-        Mostrar nombres de calles y avenidas
-      </label>
-      <label class="check-row">
-        <input id="toggle-scale" type="checkbox" checked />
-        Incluir barra de escala, Norte y marco
-      </label>
+      <label>5. Nivel de detalle del croquis</label>
+      <div class="checks-box">
+        <label class="check-row">
+          <input id="toggle-labels" type="checkbox" checked />
+          Nombres de calles, avenidas y sectores
+        </label>
+        <label class="check-row">
+          <input id="toggle-context" type="checkbox" checked />
+          Ríos, morichales, parques y áreas verdes
+        </label>
+        <label class="check-row">
+          <input id="toggle-pois" type="checkbox" checked />
+          Referencias clave (escuelas, plazas, iglesias)
+        </label>
+        <label class="check-row">
+          <input id="toggle-scale" type="checkbox" checked />
+          Marco, flecha de Norte y barra de escala
+        </label>
+      </div>
     </div>
 
     <div id="status-box" class="status-box">
-      Cargando mapa de Monagas...
+      Inicializando visor cartográfico...
     </div>
 
-    <button id="btn-export-png" class="btn-export">Descargar PNG Alta Resolución (300 DPI)</button>
-    <button id="btn-print" class="btn-secondary">Preparar e Imprimir / Guardar PDF</button>
+    <button id="btn-export-png" class="btn-export" disabled>Descargar PNG Alta Resolución (300 DPI)</button>
+    <button id="btn-print" class="btn-secondary" disabled>Preparar e Imprimir / Guardar PDF</button>
   </aside>
 
   <main id="workspace">
@@ -301,7 +372,7 @@
       <span id="coords-meta"></span>
     </div>
     <div id="sheet-frame">
-      <div class="zoom-badge" id="zoom-badge">Zoom: 15.5</div>
+      <div class="zoom-badge" id="zoom-badge">Zoom: 16.0</div>
       <div id="map"></div>
     </div>
   </main>
@@ -310,14 +381,16 @@
 
   <script>
     // =========================================================================
-    // 1. FUENTES DE DATOS (PMTILES DE MONAGAS EN GITHUB PAGES + OPENFREEMAP)
+    // 1. FUENTES DE DATOS (GITHUB PAGES PROPIO + RESPALDO DIRECTO OVERTURE)
     // =========================================================================
-    const OVERTURE_BUILDINGS_URL =
-      'pmtiles://https://gilber152.github.io/datos-monagas/monagas-buildings.pmtiles';
+    const GITHUB_PMTILES_RAW =
+      'https://gilber152.github.io/datos-monagas/monagas-buildings.pmtiles';
+    const OVERTURE_FALLBACK_RAW =
+      'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/buildings.pmtiles';
+
     const OPENFREEMAP_TILEJSON = 'https://tiles.openfreemap.org/planet';
     const OPENFREEMAP_GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
-    // Resoluciones base CSS × pixelRatio(3) = 300 DPI reales (bajo el límite WebGL de 4096 px)
     const PAPER_SPECS = {
       'letter-landscape': { w: 1100, h: 850,  ratio: 3, name: 'Carta Horizontal (3300×2550 px)', cssPage: 'letter landscape' },
       'letter-portrait':  { w: 850,  h: 1100, ratio: 3, name: 'Carta Vertical (2550×3300 px)',   cssPage: 'letter portrait'  },
@@ -325,169 +398,462 @@
       'a4-portrait':      { w: 827,  h: 1169, ratio: 3, name: 'A4 Vertical (2481×3507 px)',      cssPage: 'A4 portrait'      }
     };
 
-    // Registrar protocolo PMTiles ANTES de instanciar MapLibre
     const protocol = new pmtiles.Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
 
+    // Estado de la fuente de edificaciones resuelta al arrancar
+    let activeOvertureUrl = null;
+    let activeOvertureLayer = 'building';
+
+    const elWorkspace = document.getElementById('workspace');
+    const elFrame = document.getElementById('sheet-frame');
+    const elFormat = document.getElementById('paper-format');
+    const elStyle = document.getElementById('croquis-style');
+    const elContrast = document.getElementById('house-contrast');
+    const elLabels = document.getElementById('toggle-labels');
+    const elContext = document.getElementById('toggle-context');
+    const elPois = document.getElementById('toggle-pois');
+    const elScale = document.getElementById('toggle-scale');
+    const elTitle = document.getElementById('map-title');
+    const elStatus = document.getElementById('status-box');
+    const elSourceBadge = document.getElementById('source-badge');
+    const elZoomBadge = document.getElementById('zoom-badge');
+    const elSheetMeta = document.getElementById('sheet-meta');
+    const elCoordsMeta = document.getElementById('coords-meta');
+    const btnExportPng = document.getElementById('btn-export-png');
+    const btnPrint = document.getElementById('btn-print');
+
+    let mapInstance = null;
+
     // =========================================================================
-    // 2. CONSTRUCTOR DE ESTILO MINIMALISTA (SOLO VÍAS + CASAS)
+    // 2. VERIFICADOR AUTOMÁTICO DE PMTILES (GITHUB PAGES → FALLBACK OVERTURE)
     // =========================================================================
-    const ROAD_CLASSES = [
-      'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service', 'track', 'path'
+    async function probePmtiles(rawUrl) {
+      const archive = new pmtiles.PMTiles(rawUrl);
+      const header = await archive.getHeader();
+      let layerName = 'building';
+      try {
+        const meta = await archive.getMetadata();
+        if (meta && Array.isArray(meta.vector_layers) && meta.vector_layers.length) {
+          const hasBuilding = meta.vector_layers.find((l) => l.id === 'building');
+          layerName = hasBuilding ? 'building' : meta.vector_layers[0].id;
+        }
+      } catch (_) {}
+      return { header, layerName };
+    }
+
+    async function resolveBuildingsSource() {
+      try {
+        const info = await probePmtiles(GITHUB_PMTILES_RAW);
+        activeOvertureUrl = `pmtiles://${GITHUB_PMTILES_RAW}`;
+        activeOvertureLayer = info.layerName;
+        elSourceBadge.className = 'source-badge ok';
+        elSourceBadge.textContent = `Casas activas: Monagas propio (GitHub Pages · capa "${activeOvertureLayer}")`;
+        return;
+      } catch (e1) {
+        console.warn('GitHub Pages PMTiles no disponible:', e1);
+      }
+
+      try {
+        const info = await probePmtiles(OVERTURE_FALLBACK_RAW);
+        activeOvertureUrl = `pmtiles://${OVERTURE_FALLBACK_RAW}`;
+        activeOvertureLayer = info.layerName;
+        elSourceBadge.className = 'source-badge fallback';
+        elSourceBadge.textContent = 'Casas activas: Overture directo (tu enlace de GitHub Pages no respondió; revisa Settings → Pages en datos-monagas).';
+        return;
+      } catch (e2) {
+        console.error('Fallback Overture tampoco respondió:', e2);
+      }
+
+      activeOvertureUrl = null;
+      elSourceBadge.className = 'source-badge err';
+      elSourceBadge.textContent = 'Aviso: ni GitHub Pages ni Overture respondieron. Mostrando solo edificios de OpenStreetMap.';
+    }
+
+    // =========================================================================
+    // 3. CONSTRUCTOR DE ESTILO DETALLADO PARA CROQUIS DE IMPRESIÓN
+    // =========================================================================
+    const MAIN_ROAD_CLASSES = [
+      'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'
     ];
+    const PATH_CLASSES = ['track', 'path', 'footway', 'pedestrian', 'steps'];
 
-    function buildCroquisStyle(mode, showLabels) {
-      const roadFilter = ['match', ['get', 'class'], ROAD_CLASSES, true, false];
+    function getHousePalette(mode, contrast) {
+      if (mode === 'toner') {
+        return {
+          fill: '#ffffff',
+          line: contrast === 'dark' ? '#0f172a' : '#334155',
+          lineScale: contrast === 'dark' ? 1.35 : 1.0
+        };
+      }
+      if (contrast === 'dark') {
+        return { fill: '#94a3b8', line: '#0f172a', lineScale: 1.3 };
+      }
+      if (contrast === 'light') {
+        return { fill: '#e2e8f0', line: '#475569', lineScale: 0.9 };
+      }
+      // Medio (nítido por defecto)
+      return { fill: '#cbd5e1', line: '#1e293b', lineScale: 1.1 };
+    }
 
-      const buildingFillColor = mode === 'toner' ? '#ffffff' : '#e2e8f0';
-      const buildingLineColor = mode === 'toner' ? '#334155' : '#475569';
+    function buildCroquisStyle() {
+      const mode = elStyle.value;
+      const contrast = elContrast.value;
+      const showLabels = elLabels.checked;
+      const showContext = elContext.checked;
+      const showPois = elPois.checked;
 
-      const roadLayers = mode === 'solid'
-        ? [
-            {
-              id: 'roads-solid',
-              type: 'line',
-              source: 'openfreemap',
-              'source-layer': 'transportation',
-              filter: roadFilter,
-              layout: { 'line-cap': 'round', 'line-join': 'round' },
-              paint: {
-                'line-color': '#111827',
-                'line-width': [
-                  'interpolate', ['linear'], ['zoom'],
-                  13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 2.2, ['secondary', 'tertiary'], 1.4, 0.7],
-                  17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 6.5, ['secondary', 'tertiary'], 4.2, ['minor'], 2.4, 1.3]
-                ]
-              }
-            }
-          ]
-        : [
-            {
-              id: 'roads-casing',
-              type: 'line',
-              source: 'openfreemap',
-              'source-layer': 'transportation',
-              filter: roadFilter,
-              layout: { 'line-cap': 'round', 'line-join': 'round' },
-              paint: {
-                'line-color': '#0f172a',
-                'line-width': [
-                  'interpolate', ['linear'], ['zoom'],
-                  13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 4.2, ['secondary', 'tertiary'], 2.8, 1.5],
-                  17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 14.0, ['secondary', 'tertiary'], 9.5, ['minor'], 6.2, 3.2]
-                ]
-              }
-            },
-            {
-              id: 'roads-core',
-              type: 'line',
-              source: 'openfreemap',
-              'source-layer': 'transportation',
-              filter: roadFilter,
-              layout: { 'line-cap': 'round', 'line-join': 'round' },
-              paint: {
-                'line-color': '#ffffff',
-                'line-width': [
-                  'interpolate', ['linear'], ['zoom'],
-                  13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 2.4, ['secondary', 'tertiary'], 1.4, 0.6],
-                  17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 10.6, ['secondary', 'tertiary'], 6.8, ['minor'], 4.2, 1.8]
-                ]
-              }
-            }
-          ];
+      const house = getHousePalette(mode, contrast);
+      const mainRoadFilter = ['match', ['get', 'class'], MAIN_ROAD_CLASSES, true, false];
+      const pathFilter = ['match', ['get', 'class'], PATH_CLASSES, true, false];
+
+      const sources = {
+        openfreemap: {
+          type: 'vector',
+          url: OPENFREEMAP_TILEJSON
+        }
+      };
+
+      if (activeOvertureUrl) {
+        sources['overture-buildings'] = {
+          type: 'vector',
+          url: activeOvertureUrl
+        };
+      }
 
       const layers = [
         {
           id: 'background',
           type: 'background',
           paint: { 'background-color': '#ffffff' }
-        },
+        }
+      ];
+
+      // Contexto urbano: áreas verdes, plazas, canchas, ríos y morichales
+      if (showContext) {
+        layers.push(
+          {
+            id: 'landuse-areas',
+            type: 'fill',
+            source: 'openfreemap',
+            'source-layer': 'landuse',
+            filter: ['match', ['get', 'class'], ['park', 'grass', 'cemetery', 'pitch', 'playground', 'school', 'hospital', 'stadium'], true, false],
+            paint: {
+              'fill-color': mode === 'toner' ? '#ffffff' : '#f1f5f9',
+              'fill-opacity': 1
+            }
+          },
+          {
+            id: 'landuse-outline',
+            type: 'line',
+            source: 'openfreemap',
+            'source-layer': 'landuse',
+            filter: ['match', ['get', 'class'], ['park', 'cemetery', 'pitch', 'playground', 'school', 'hospital', 'stadium'], true, false],
+            paint: {
+              'line-color': '#94a3b8',
+              'line-width': 0.8,
+              'line-dasharray': [3, 2]
+            }
+          },
+          {
+            id: 'water-fill',
+            type: 'fill',
+            source: 'openfreemap',
+            'source-layer': 'water',
+            paint: {
+              'fill-color': mode === 'toner' ? '#f8fafc' : '#e2e8f0'
+            }
+          },
+          {
+            id: 'water-outline',
+            type: 'line',
+            source: 'openfreemap',
+            'source-layer': 'water',
+            paint: {
+              'line-color': '#64748b',
+              'line-width': 1
+            }
+          },
+          {
+            id: 'waterway-line',
+            type: 'line',
+            source: 'openfreemap',
+            'source-layer': 'waterway',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#64748b',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.2, 17, 3.2],
+              'line-dasharray': [6, 2]
+            }
+          }
+        );
+      }
+
+      // Capa base de edificios OpenStreetMap (respaldo y complemento)
+      layers.push(
         {
-          id: 'overture-buildings-fill',
+          id: 'osm-buildings-fill',
           type: 'fill',
-          source: 'overture-buildings',
+          source: 'openfreemap',
           'source-layer': 'building',
           minzoom: 12,
           paint: {
-            'fill-color': buildingFillColor,
-            'fill-opacity': 1
+            'fill-color': house.fill,
+            'fill-opacity': 0.9
           }
         },
         {
-          id: 'overture-buildings-outline',
+          id: 'osm-buildings-outline',
           type: 'line',
-          source: 'overture-buildings',
-          'source-layer': 'building',
-          minzoom: 13,
-          paint: {
-            'line-color': buildingLineColor,
-            'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.4, 17, 1.1]
-          }
-        },
-        ...roadLayers
-      ];
-
-      if (showLabels) {
-        layers.push({
-          id: 'road-labels',
-          type: 'symbol',
           source: 'openfreemap',
-          'source-layer': 'transportation_name',
-          minzoom: 14,
-          layout: {
-            'symbol-placement': 'line',
-            'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name'], ''],
-            'text-font': ['Noto Sans Regular'],
-            'text-size': ['interpolate', ['linear'], ['zoom'], 14, 9.5, 17, 12.5],
-            'text-max-angle': 30,
-            'text-padding': 4
-          },
+          'source-layer': 'building',
+          minzoom: 12.5,
           paint: {
-            'text-color': '#0f172a',
-            'text-halo-color': '#ffffff',
-            'text-halo-width': 2
+            'line-color': house.line,
+            'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.6 * house.lineScale, 17, 1.3 * house.lineScale]
+          }
+        }
+      );
+
+      // Capa principal de casas de Overture Maps (Google + Microsoft + OSM)
+      if (activeOvertureUrl) {
+        layers.push(
+          {
+            id: 'overture-buildings-fill',
+            type: 'fill',
+            source: 'overture-buildings',
+            'source-layer': activeOvertureLayer,
+            minzoom: 11,
+            paint: {
+              'fill-color': house.fill,
+              'fill-opacity': 1
+            }
+          },
+          {
+            id: 'overture-buildings-outline',
+            type: 'line',
+            source: 'overture-buildings',
+            'source-layer': activeOvertureLayer,
+            minzoom: 12,
+            paint: {
+              'line-color': house.line,
+              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.5 * house.lineScale, 15, 0.95 * house.lineScale, 18, 1.6 * house.lineScale]
+            }
+          }
+        );
+      }
+
+      // Veredas, callejones peatonales y caminos de tierra (línea punteada fina)
+      layers.push({
+        id: 'paths-dashed',
+        type: 'line',
+        source: 'openfreemap',
+        'source-layer': 'transportation',
+        filter: pathFilter,
+        minzoom: 14,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#334155',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.8, 17, 1.8],
+          'line-dasharray': [2.5, 2.5]
+        }
+      });
+
+      // Vías vehiculares (avenidas, calles y accesos de servicio)
+      if (mode === 'solid') {
+        layers.push({
+          id: 'roads-solid',
+          type: 'line',
+          source: 'openfreemap',
+          'source-layer': 'transportation',
+          filter: mainRoadFilter,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#0f172a',
+            'line-width': [
+              'interpolate', ['linear'], ['zoom'],
+              13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 2.4, ['secondary', 'tertiary'], 1.6, ['minor'], 1.0, 0.6],
+              17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 7.2, ['secondary', 'tertiary'], 4.8, ['minor'], 3.0, 1.8]
+            ]
           }
         });
+      } else {
+        layers.push(
+          {
+            id: 'roads-casing',
+            type: 'line',
+            source: 'openfreemap',
+            'source-layer': 'transportation',
+            filter: mainRoadFilter,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#0f172a',
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 4.4, ['secondary', 'tertiary'], 3.0, ['minor'], 2.0, 1.2],
+                17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 15.0, ['secondary', 'tertiary'], 10.5, ['minor'], 7.2, 4.4]
+              ]
+            }
+          },
+          {
+            id: 'roads-core',
+            type: 'line',
+            source: 'openfreemap',
+            'source-layer': 'transportation',
+            filter: mainRoadFilter,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#ffffff',
+              'line-width': [
+                'interpolate', ['linear'], ['zoom'],
+                13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 2.4, ['secondary', 'tertiary'], 1.5, ['minor'], 0.9, 0.4],
+                17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 11.4, ['secondary', 'tertiary'], 7.6, ['minor'], 4.8, 2.6]
+              ]
+            }
+          }
+        );
+      }
+
+      // Etiquetas de calles, ríos, sectores y numeración
+      if (showLabels) {
+        if (showContext) {
+          layers.push({
+            id: 'water-labels',
+            type: 'symbol',
+            source: 'openfreemap',
+            'source-layer': 'water_name',
+            minzoom: 13,
+            layout: {
+              'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name'], ''],
+              'text-font': ['Noto Sans Regular'],
+              'text-size': 10.5
+            },
+            paint: {
+              'text-color': '#334155',
+              'text-halo-color': '#ffffff',
+              'text-halo-width': 2
+            }
+          });
+        }
+
+        layers.push(
+          {
+            id: 'road-labels',
+            type: 'symbol',
+            source: 'openfreemap',
+            'source-layer': 'transportation_name',
+            minzoom: 13.5,
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': 180,
+              'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name'], ''],
+              'text-font': ['Noto Sans Regular'],
+              'text-size': ['interpolate', ['linear'], ['zoom'], 13.5, 9.5, 17, 13],
+              'text-max-angle': 35,
+              'text-padding': 2
+            },
+            paint: {
+              'text-color': '#0f172a',
+              'text-halo-color': '#ffffff',
+              'text-halo-width': 2.2
+            }
+          },
+          {
+            id: 'place-labels',
+            type: 'symbol',
+            source: 'openfreemap',
+            'source-layer': 'place',
+            filter: ['match', ['get', 'class'], ['suburb', 'quarter', 'neighbourhood', 'hamlet', 'village', 'town'], true, false],
+            minzoom: 12,
+            layout: {
+              'text-field': ['upcase', ['coalesce', ['get', 'name:es'], ['get', 'name'], '']],
+              'text-font': ['Noto Sans Bold'],
+              'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 13.5],
+              'text-letter-spacing': 0.08,
+              'text-max-width': 9
+            },
+            paint: {
+              'text-color': '#1e293b',
+              'text-halo-color': '#ffffff',
+              'text-halo-width': 2.5
+            }
+          },
+          {
+            id: 'housenumber-labels',
+            type: 'symbol',
+            source: 'openfreemap',
+            'source-layer': 'housenumber',
+            minzoom: 17,
+            layout: {
+              'text-field': ['get', 'housenumber'],
+              'text-font': ['Noto Sans Regular'],
+              'text-size': 9
+            },
+            paint: {
+              'text-color': '#0f172a',
+              'text-halo-color': '#ffffff',
+              'text-halo-width': 1.5
+            }
+          }
+        );
+      }
+
+      // Puntos de referencia útiles (escuelas, plazas, iglesias, ambulatorios, estaciones)
+      if (showPois) {
+        layers.push(
+          {
+            id: 'poi-dots',
+            type: 'circle',
+            source: 'openfreemap',
+            'source-layer': 'poi',
+            filter: ['match', ['get', 'class'], ['school', 'college', 'hospital', 'clinic', 'place_of_worship', 'park', 'stadium', 'pitch', 'police', 'fire_station', 'town_hall', 'fuel', 'bus_station'], true, false],
+            minzoom: 14.5,
+            paint: {
+              'circle-radius': 3,
+              'circle-color': '#0f172a',
+              'circle-stroke-color': '#ffffff',
+              'circle-stroke-width': 1.2
+            }
+          },
+          {
+            id: 'poi-labels',
+            type: 'symbol',
+            source: 'openfreemap',
+            'source-layer': 'poi',
+            filter: ['match', ['get', 'class'], ['school', 'college', 'hospital', 'clinic', 'place_of_worship', 'park', 'stadium', 'pitch', 'police', 'fire_station', 'town_hall', 'fuel', 'bus_station'], true, false],
+            minzoom: 15,
+            layout: {
+              'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name'], ''],
+              'text-font': ['Noto Sans Regular'],
+              'text-size': 10,
+              'text-offset': [0, 0.8],
+              'text-anchor': 'top',
+              'text-max-width': 8
+            },
+            paint: {
+              'text-color': '#0f172a',
+              'text-halo-color': '#ffffff',
+              'text-halo-width': 2
+            }
+          }
+        );
       }
 
       return {
         version: 8,
         glyphs: OPENFREEMAP_GLYPHS,
-        sources: {
-          openfreemap: {
-            type: 'vector',
-            url: OPENFREEMAP_TILEJSON
-          },
-          'overture-buildings': {
-            type: 'vector',
-            url: OVERTURE_BUILDINGS_URL
-          }
-        },
+        sources,
         layers
       };
     }
 
     // =========================================================================
-    // 3. INICIALIZACIÓN DEL MAPA (SIN COLISIÓN CON window.map)
+    // 4. INICIALIZACIÓN DEL MARCO Y DEL MAPA
     // =========================================================================
-    const elWorkspace = document.getElementById('workspace');
-    const elFrame = document.getElementById('sheet-frame');
-    const elFormat = document.getElementById('paper-format');
-    const elStyle = document.getElementById('croquis-style');
-    const elLabels = document.getElementById('toggle-labels');
-    const elScale = document.getElementById('toggle-scale');
-    const elTitle = document.getElementById('map-title');
-    const elStatus = document.getElementById('status-box');
-    const elZoomBadge = document.getElementById('zoom-badge');
-    const elSheetMeta = document.getElementById('sheet-meta');
-    const elCoordsMeta = document.getElementById('coords-meta');
-
-    let mapInstance = null;
-
     function fitSheetFrame() {
       const spec = PAPER_SPECS[elFormat.value];
-      const availW = Math.max(300, elWorkspace.clientWidth - 48);
-      const availH = Math.max(260, elWorkspace.clientHeight - 76);
+      const availW = Math.max(300, elWorkspace.clientWidth - 44);
+      const availH = Math.max(260, elWorkspace.clientHeight - 72);
       const scale = Math.min(availW / spec.w, availH / spec.h);
 
       elFrame.style.width = `${Math.floor(spec.w * scale)}px`;
@@ -499,55 +865,63 @@
 
     fitSheetFrame();
 
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: buildCroquisStyle(elStyle.value, elLabels.checked),
-      center: [-63.183, 9.745], // Maturín, Estado Monagas
-      zoom: 15.5,
-      maxPitch: 0,
-      dragRotate: false,
-      attributionControl: false
-    });
-    mapInstance = map;
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-
     function updateMapInfo() {
-      const z = map.getZoom();
-      const c = map.getCenter();
+      if (!mapInstance) return;
+      const z = mapInstance.getZoom();
+      const c = mapInstance.getCenter();
       elZoomBadge.textContent = `Zoom: ${z.toFixed(1)}`;
       elCoordsMeta.textContent = `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
 
-      if (z < 13.5) {
+      if (z < 14) {
         elStatus.className = 'status-box warn';
-        elStatus.textContent = 'Zoom bajo: acerca el mapa (zoom 14 o más) para ver las casas con precisión.';
+        elStatus.textContent = 'Zoom bajo: acerca a zoom 15–17 para ver cada casa y vereda con máxima claridad.';
       } else {
         elStatus.className = 'status-box';
         elStatus.textContent = 'Encuadre óptimo. Lo que ves dentro del marco blanco es exactamente lo que saldrá impreso.';
       }
     }
 
-    map.on('move', updateMapInfo);
-    map.on('load', updateMapInfo);
-    map.on('error', (e) => {
-      const msg = e?.error?.message || '';
-      if (msg.includes('pmtiles') || msg.includes('404') || e?.sourceId === 'overture-buildings') {
-        elStatus.className = 'status-box warn';
-        elStatus.textContent = 'Aviso: no se pudo cargar monagas-buildings.pmtiles desde GitHub Pages. Verifica que GitHub Pages esté activo en tu repositorio datos-monagas.';
-      }
-    });
+    function refreshStyle() {
+      if (!mapInstance) return;
+      mapInstance.setStyle(buildCroquisStyle());
+    }
+
+    async function initApp() {
+      await resolveBuildingsSource();
+
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: buildCroquisStyle(),
+        center: [-63.1852, 9.8226], // Brisas del Morichal / Zona Norte Maturín
+        zoom: 16.2,
+        maxZoom: 19,
+        maxPitch: 0,
+        dragRotate: false,
+        attributionControl: false
+      });
+      mapInstance = map;
+
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.on('move', updateMapInfo);
+      map.on('load', () => {
+        updateMapInfo();
+        btnExportPng.disabled = false;
+        btnPrint.disabled = false;
+      });
+    }
 
     window.addEventListener('resize', fitSheetFrame);
     elFormat.addEventListener('change', fitSheetFrame);
-
-    function refreshStyle() {
-      map.setStyle(buildCroquisStyle(elStyle.value, elLabels.checked));
-    }
     elStyle.addEventListener('change', refreshStyle);
+    elContrast.addEventListener('change', refreshStyle);
     elLabels.addEventListener('change', refreshStyle);
+    elContext.addEventListener('change', refreshStyle);
+    elPois.addEventListener('change', refreshStyle);
+
+    initApp();
 
     // =========================================================================
-    // 4. BUSCADOR DE SECTORES (NOMINATIM OSM RESTRINGIDO A VENEZUELA)
+    // 5. BUSCADOR DE SECTORES (NOMINATIM OSM EN VENEZUELA)
     // =========================================================================
     const elSearchInput = document.getElementById('search-input');
     const elSearchBtn = document.getElementById('btn-search');
@@ -555,7 +929,7 @@
 
     async function searchVenezuela() {
       const q = elSearchInput.value.trim();
-      if (!q) return;
+      if (!q || !mapInstance) return;
 
       elSearchBtn.disabled = true;
       elResults.style.display = 'none';
@@ -581,10 +955,8 @@
           li.addEventListener('click', () => {
             const lon = parseFloat(item.lon);
             const lat = parseFloat(item.lat);
-            map.flyTo({ center: [lon, lat], zoom: 16, essential: true });
-            if (!elTitle.value.trim()) {
-              elTitle.value = item.display_name.split(',').slice(0, 2).join(', ');
-            }
+            mapInstance.flyTo({ center: [lon, lat], zoom: 16.5, essential: true });
+            elTitle.value = item.display_name.split(',').slice(0, 2).join(', ');
             elResults.style.display = 'none';
           });
           elResults.appendChild(li);
@@ -606,7 +978,7 @@
     });
 
     // =========================================================================
-    // 5. MOTOR DE RENDERIZADO 300 DPI (INSTANCIA OFFSCREEN DE MAPLIBRE)
+    // 6. MOTOR DE RENDERIZADO 300 DPI (INSTANCIA OFFSCREEN DE MAPLIBRE)
     // =========================================================================
     function pickNiceScaleMeters(targetMeters) {
       const steps = [10, 20, 25, 50, 100, 150, 200, 250, 500, 1000, 2000, 5000];
@@ -630,10 +1002,10 @@
 
       const exportMap = new maplibregl.Map({
         container,
-        style: buildCroquisStyle(elStyle.value, elLabels.checked),
-        center: map.getCenter(),
-        zoom: map.getZoom() + zoomAdjust,
-        bearing: map.getBearing(),
+        style: buildCroquisStyle(),
+        center: mapInstance.getCenter(),
+        zoom: mapInstance.getZoom() + zoomAdjust,
+        bearing: mapInstance.getBearing(),
         pitch: 0,
         interactive: false,
         attributionControl: false,
@@ -648,7 +1020,7 @@
 
       try {
         await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('Tiempo de espera agotado descargando teselas.')), 30000);
+          const timer = setTimeout(() => reject(new Error('Tiempo de espera agotado descargando teselas.')), 35000);
           exportMap.once('idle', () => {
             clearTimeout(timer);
             resolve();
@@ -668,7 +1040,6 @@
         ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
         ctx.drawImage(srcCanvas, 0, 0);
 
-        // Dibujar elementos cartográficos (marco, título, norte, escala y atribución)
         const W = outCanvas.width;
         const H = outCanvas.height;
         const pad = Math.round(W * 0.018);
@@ -678,11 +1049,11 @@
           ctx.lineWidth = Math.max(3, Math.round(W * 0.0014));
           ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-          // Flecha de Norte (esquina superior derecha)
+          // Flecha de Norte
           const nx = W - pad - 72;
           const ny = pad + 88;
           ctx.save();
-          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.fillStyle = 'rgba(255,255,255,0.94)';
           ctx.beginPath();
           ctx.arc(nx, ny, 44, 0, Math.PI * 2);
           ctx.fill();
@@ -714,7 +1085,7 @@
           const sy = H - pad - 44;
 
           ctx.save();
-          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.fillStyle = 'rgba(255,255,255,0.94)';
           ctx.fillRect(sx - 16, sy - 42, barPx + 42, 62);
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 2;
@@ -736,7 +1107,7 @@
           ctx.restore();
         }
 
-        // Título opcional (esquina superior izquierda)
+        // Título opcional
         const titleText = elTitle.value.trim();
         if (titleText) {
           ctx.save();
@@ -746,7 +1117,7 @@
           const tx = pad + 26;
           const ty = pad + 26;
 
-          ctx.fillStyle = 'rgba(255,255,255,0.94)';
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
           ctx.fillRect(tx, ty, boxW, 70);
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
@@ -758,12 +1129,12 @@
           ctx.restore();
         }
 
-        // Atribución de licencias abiertas (esquina inferior derecha)
+        // Atribución de licencias abiertas
         ctx.save();
         const attr = '© OpenStreetMap contributors · © Overture Maps Foundation';
         ctx.font = '20px system-ui, sans-serif';
         const attrW = ctx.measureText(attr).width + 26;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
         ctx.fillRect(W - pad - attrW - 14, H - pad - 40, attrW, 30);
         ctx.fillStyle = '#334155';
         ctx.textAlign = 'right';
@@ -777,9 +1148,6 @@
         container.remove();
       }
     }
-
-    const btnExportPng = document.getElementById('btn-export-png');
-    const btnPrint = document.getElementById('btn-print');
 
     btnExportPng.addEventListener('click', async () => {
       btnExportPng.disabled = true;
