@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de Croquis Detallado 300 DPI — Monagas</title>
+  <title>Generador de Croquis Pro 300 DPI — Satélite, Censo y QR</title>
 
   <link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/pmtiles@4/dist/pmtiles.js"></script>
+  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 
   <style>
     :root {
@@ -27,14 +28,14 @@
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 370px 1fr;
       overflow: hidden;
     }
 
     aside {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 15px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -48,14 +49,14 @@
     }
 
     .subtitle {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       line-height: 1.35;
       margin-top: 2px;
     }
 
     .source-badge {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       padding: 6px 9px;
       border-radius: 6px;
@@ -96,24 +97,30 @@
     }
 
     label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: #cbd5e1;
     }
 
     input[type="text"], select {
       width: 100%;
-      padding: 8px 9px;
+      padding: 7px 9px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #0f172a;
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       outline: none;
     }
 
     input[type="text"]:focus, select:focus {
       border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     .search-row {
@@ -125,7 +132,7 @@
       padding: 8px 11px;
       border-radius: 6px;
       border: none;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, opacity 0.15s;
@@ -150,6 +157,18 @@
 
     .btn-mask:hover:not(:disabled) { background: #fbbf24; }
 
+    .btn-pin {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .btn-pin:hover:not(:disabled) { background: #f43f5e; }
+
+    .btn-pin.active {
+      background: #fb7185;
+      color: #0f172a;
+    }
+
     .btn-apply {
       background: #0ea5e9;
       color: #082f49;
@@ -168,7 +187,7 @@
       background: #22c55e;
       color: #052e16;
       padding: 10px 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .btn-export:hover:not(:disabled) { background: #4ade80; }
@@ -185,14 +204,14 @@
       background: #0f172a;
       border: 1px solid var(--border);
       border-radius: 6px;
-      max-height: 145px;
+      max-height: 140px;
       overflow-y: auto;
       display: none;
     }
 
     #search-results li {
       padding: 7px 9px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       border-bottom: 1px solid #1e293b;
       cursor: pointer;
       line-height: 1.3;
@@ -213,17 +232,63 @@
 
     .panel-box.mask-box {
       border-color: #b45309;
-      background: rgba(15, 23, 42, 0.92);
     }
 
-    .mask-hint {
-      font-size: 0.73rem;
+    .panel-box.sat-box {
+      border-color: #0369a1;
+    }
+
+    .panel-box.pin-box {
+      border-color: #9f1239;
+    }
+
+    .hint {
+      font-size: 0.72rem;
       color: #cbd5e1;
       line-height: 1.35;
     }
 
-    .mask-hint.active {
+    .hint.active {
       color: #fde68a;
+    }
+
+    .stats-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .stats-grid.visible {
+      display: grid;
+    }
+
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .stat-lbl {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      color: #cbd5e1;
     }
 
     .btn-row {
@@ -234,20 +299,74 @@
 
     .btn-row button {
       flex: 1;
-      min-width: 90px;
+      min-width: 84px;
     }
 
     .check-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 500;
       cursor: pointer;
     }
 
-    .status-box {
+    #pin-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    #pin-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 4px 7px;
       font-size: 0.74rem;
+    }
+
+    .pin-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pin-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+
+    .pin-del {
+      background: transparent;
+      color: #fca5a5;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      min-width: auto;
+      flex: 0;
+    }
+
+    .pin-del:hover { background: rgba(239, 68, 68, 0.2); }
+
+    .status-box {
+      font-size: 0.73rem;
       padding: 8px 10px;
       border-radius: 6px;
       background: #0f172a;
@@ -267,13 +386,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
       overflow: hidden;
     }
 
     .sheet-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-bottom: 8px;
       display: flex;
@@ -309,7 +428,7 @@
       pointer-events: none;
     }
 
-    .draw-banner {
+    .mode-banner {
       position: absolute;
       bottom: 12px;
       left: 50%;
@@ -317,7 +436,7 @@
       z-index: 6;
       background: rgba(245, 158, 11, 0.96);
       color: #1e1b05;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       padding: 7px 14px;
       border-radius: 999px;
@@ -325,6 +444,11 @@
       display: none;
       pointer-events: none;
       white-space: nowrap;
+    }
+
+    .mode-banner.pin-mode {
+      background: rgba(225, 29, 72, 0.96);
+      color: #ffffff;
     }
 
     #offscreen-host {
@@ -350,8 +474,8 @@
 <body>
   <aside>
     <div>
-      <h1>Croquis Urbano Detallado 300 DPI</h1>
-      <p class="subtitle">Casas ordenadas sin duplicación + recorte de sector conservando vías nacionales.</p>
+      <h1>Croquis Urbano Pro 300 DPI</h1>
+      <p class="subtitle">Satélite híbrido, recorte de sector con ficha de censo, pines con leyenda y QR GPS.</p>
     </div>
 
     <div id="source-badge" class="source-badge">
@@ -377,9 +501,31 @@
       </select>
     </div>
 
+    <div class="group">
+      <label>3. Vista Satelital (bajo el recorte)</label>
+      <div class="panel-box sat-box">
+        <label class="check-row">
+          <input id="toggle-sat" type="checkbox" />
+          Activar foto satelital (Esri World Imagery)
+        </label>
+        <div id="sat-controls" style="display:none; flex-direction:column; gap:6px;">
+          <div class="slider-header">
+            <span>Opacidad satélite</span>
+            <strong id="sat-opacity-val">85%</strong>
+          </div>
+          <input id="sat-opacity" type="range" min="10" max="100" step="5" value="85" />
+          <label class="check-row">
+            <input id="toggle-sat-bw" type="checkbox" />
+            Satélite en Blanco y Negro (ideal impresión)
+          </label>
+          <span class="hint">Tip: combina satélite con "Solo contornos" o desactiva las casas vectoriales para ver los techos reales.</span>
+        </div>
+      </div>
+    </div>
+
     <div class="row-2">
       <div class="group">
-        <label for="croquis-style">3. Estilo de vías</label>
+        <label for="croquis-style">4. Estilo de vías</label>
         <select id="croquis-style">
           <option value="cadastral">Catastral (borde)</option>
           <option value="solid">Líneas sólidas</option>
@@ -393,15 +539,30 @@
           <option value="clean">Arquitectónico fino</option>
           <option value="dark">Alto contraste</option>
           <option value="outline">Solo contornos</option>
+          <option value="none">Ocultar casas</option>
         </select>
       </div>
     </div>
 
     <div class="group">
-      <label>4. Limpiar alrededores (aislar sector)</label>
+      <label>5. Limpiar alrededores + Ficha de censo</label>
       <div class="panel-box mask-box">
-        <div id="mask-hint" class="mask-hint">
-          Borra todo fuera de tu sector y deja intactas las carreteras nacionales.
+        <div id="mask-hint" class="hint">
+          Rodea tu sector para borrar los lados, conservar vías nacionales y calcular área + casas.
+        </div>
+        <div id="sector-stats-grid" class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-area">—</div>
+            <div class="stat-lbl">Área</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-perim">—</div>
+            <div class="stat-lbl">Perímetro</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="stat-houses">—</div>
+            <div class="stat-lbl">Casas est.</div>
+          </div>
         </div>
         <div class="btn-row">
           <button id="btn-draw-mask" class="btn-mask" disabled>Dibujar límite del sector</button>
@@ -420,16 +581,32 @@
           <input id="toggle-mask-border" type="checkbox" checked />
           Mostrar línea punteada del límite
         </label>
+        <label class="check-row">
+          <input id="toggle-print-stats" type="checkbox" checked />
+          Estampar ficha técnica (área y casas) en PNG
+        </label>
       </div>
     </div>
 
     <div class="group">
-      <label for="map-title">5. Título en la hoja (opcional)</label>
-      <input id="map-title" type="text" placeholder="Ej: Croquis Sector Brisas del Morichal" />
+      <label>6. Pines numerados y cuadro de leyenda</label>
+      <div class="panel-box pin-box">
+        <input id="pin-label-input" type="text" placeholder="Etiqueta del próximo pin (ej: Entrada principal)" />
+        <div class="btn-row">
+          <button id="btn-add-pin" class="btn-pin" disabled>Colocar pin en el mapa</button>
+          <button id="btn-clear-pins" class="btn-secondary" style="display:none;">Borrar pines</button>
+        </div>
+        <ul id="pin-list"></ul>
+      </div>
     </div>
 
     <div class="group">
-      <label>6. Elementos visibles</label>
+      <label for="map-title">7. Título en la hoja (opcional)</label>
+      <input id="map-title" type="text" placeholder="Ej: Croquis Centro de Maturín" />
+    </div>
+
+    <div class="group">
+      <label>8. Elementos impresos</label>
       <div class="panel-box">
         <label class="check-row">
           <input id="toggle-labels" type="checkbox" checked />
@@ -446,6 +623,10 @@
         <label class="check-row">
           <input id="toggle-scale" type="checkbox" checked />
           Marco, flecha de Norte y barra de escala
+        </label>
+        <label class="check-row">
+          <input id="toggle-qr" type="checkbox" checked />
+          Estampar código QR con ubicación GPS
         </label>
       </div>
     </div>
@@ -465,7 +646,7 @@
     </div>
     <div id="sheet-frame">
       <div class="zoom-badge" id="zoom-badge">Zoom: 16.5</div>
-      <div class="draw-banner" id="draw-banner">Haz clic rodeando el sector · Doble clic o pulsa "Aplicar limpieza"</div>
+      <div class="mode-banner" id="mode-banner"></div>
       <div id="map"></div>
     </div>
   </main>
@@ -474,7 +655,7 @@
 
   <script>
     // =========================================================================
-    // 1. FUENTES DE DATOS (GITHUB PAGES PROPIO + RESPALDO DIRECTO OVERTURE)
+    // 1. FUENTES DE DATOS (PMTILES + OPENFREEMAP + ESRI WORLD IMAGERY)
     // =========================================================================
     const GITHUB_PMTILES_RAW =
       'https://gilber152.github.io/datos-monagas/monagas-buildings.pmtiles';
@@ -483,6 +664,8 @@
 
     const OPENFREEMAP_TILEJSON = 'https://tiles.openfreemap.org/planet';
     const OPENFREEMAP_GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+    const ESRI_SATELLITE_TILES =
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
     const PAPER_SPECS = {
       'letter-landscape': { w: 1100, h: 850,  ratio: 3, name: 'Carta Horizontal (3300×2550 px)', cssPage: 'letter landscape' },
@@ -498,23 +681,34 @@
     let activeOvertureLayer = 'building';
     let mapInstance = null;
 
-    // Estado de la herramienta de recorte/aislamiento de sector
+    // Estado de recorte de sector, censo y pines
     let isDrawingMask = false;
     let draftPoints = [];
     let appliedPolygon = null;
+    let sectorStats = null; // { areaM2, perimeterM, houses }
+
+    let isAddingPin = false;
+    let customPins = []; // [{ lng, lat, label }]
 
     // Referencias DOM
     const elWorkspace = document.getElementById('workspace');
     const elFrame = document.getElementById('sheet-frame');
     const elFormat = document.getElementById('paper-format');
+    const elSatEnable = document.getElementById('toggle-sat');
+    const elSatControls = document.getElementById('sat-controls');
+    const elSatOpacity = document.getElementById('sat-opacity');
+    const elSatOpacityVal = document.getElementById('sat-opacity-val');
+    const elSatBw = document.getElementById('toggle-sat-bw');
     const elStyle = document.getElementById('croquis-style');
     const elHouseStyle = document.getElementById('house-style');
     const elLabels = document.getElementById('toggle-labels');
     const elContext = document.getElementById('toggle-context');
     const elPois = document.getElementById('toggle-pois');
     const elScale = document.getElementById('toggle-scale');
+    const elQr = document.getElementById('toggle-qr');
     const elKeepSecondary = document.getElementById('toggle-keep-secondary');
     const elMaskBorder = document.getElementById('toggle-mask-border');
+    const elPrintStats = document.getElementById('toggle-print-stats');
     const elTitle = document.getElementById('map-title');
     const elStatus = document.getElementById('status-box');
     const elSourceBadge = document.getElementById('source-badge');
@@ -522,19 +716,27 @@
     const elSheetMeta = document.getElementById('sheet-meta');
     const elCoordsMeta = document.getElementById('coords-meta');
     const elMaskHint = document.getElementById('mask-hint');
-    const elDrawBanner = document.getElementById('draw-banner');
+    const elModeBanner = document.getElementById('mode-banner');
     const elDrawActions = document.getElementById('draw-actions');
+    const elStatsGrid = document.getElementById('sector-stats-grid');
+    const elStatArea = document.getElementById('stat-area');
+    const elStatPerim = document.getElementById('stat-perim');
+    const elStatHouses = document.getElementById('stat-houses');
+    const elPinLabelInput = document.getElementById('pin-label-input');
+    const elPinList = document.getElementById('pin-list');
 
     const btnDrawMask = document.getElementById('btn-draw-mask');
     const btnClearMask = document.getElementById('btn-clear-mask');
     const btnApplyMask = document.getElementById('btn-apply-mask');
     const btnUndoPoint = document.getElementById('btn-undo-point');
     const btnCancelMask = document.getElementById('btn-cancel-mask');
+    const btnAddPin = document.getElementById('btn-add-pin');
+    const btnClearPins = document.getElementById('btn-clear-pins');
     const btnExportPng = document.getElementById('btn-export-png');
     const btnPrint = document.getElementById('btn-print');
 
     // =========================================================================
-    // 2. VERIFICADOR DE FUENTE DE CASAS (SIN DUPLICAR OSM + OVERTURE)
+    // 2. VERIFICADOR DE FUENTE DE CASAS
     // =========================================================================
     async function probePmtiles(rawUrl) {
       const archive = new pmtiles.PMTiles(rawUrl);
@@ -556,7 +758,7 @@
         activeOvertureUrl = `pmtiles://${GITHUB_PMTILES_RAW}`;
         activeOvertureLayer = info.layerName;
         elSourceBadge.className = 'source-badge ok';
-        elSourceBadge.textContent = 'Casas activas: Monagas propio (GitHub Pages · capa limpia sin duplicados).';
+        elSourceBadge.textContent = 'Casas activas: Monagas propio (GitHub Pages · sin duplicados).';
         return;
       } catch (_) {}
 
@@ -575,7 +777,7 @@
     }
 
     // =========================================================================
-    // 3. GEOMETRÍA DE MÁSCARA INVERTIDA (BORRA ALREDEDORES, CONSERVA SECTOR)
+    // 3. GEOMETRÍA, CÁLCULO DE ÁREA/PERÍMETRO Y CONTEO DE VIVIENDAS
     // =========================================================================
     const EMPTY_FC = { type: 'FeatureCollection', features: [] };
 
@@ -598,6 +800,161 @@
       return out;
     }
 
+    // Área geodésica esférica (mismo método que geojson-area / Turf.js)
+    function computeGeodesicAreaM2(points) {
+      if (!points || points.length < 3) return 0;
+      const R = 6378137;
+      const RAD = Math.PI / 180;
+      const n = points.length;
+      let total = 0;
+      for (let i = 0; i < n; i++) {
+        const p1 = points[i];
+        const p2 = points[(i + 1) % n];
+        const p3 = points[(i + 2) % n];
+        total += (p3[0] * RAD - p1[0] * RAD) * Math.sin(p2[1] * RAD);
+      }
+      return Math.abs((total * R * R) / 2);
+    }
+
+    function haversineM(a, b) {
+      const R = 6378137;
+      const RAD = Math.PI / 180;
+      const dLat = (b[1] - a[1]) * RAD;
+      const dLng = (b[0] - a[0]) * RAD;
+      const s1 = Math.sin(dLat / 2);
+      const s2 = Math.sin(dLng / 2);
+      const h = s1 * s1 + Math.cos(a[1] * RAD) * Math.cos(b[1] * RAD) * s2 * s2;
+      return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+
+    function computePerimeterM(points) {
+      if (!points || points.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < points.length; i++) {
+        sum += haversineM(points[i], points[(i + 1) % points.length]);
+      }
+      return sum;
+    }
+
+    function computePolygonCenter(points) {
+      let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      for (const [lng, lat] of points) {
+        if (lng < minLng) minLng = lng;
+        if (lng > maxLng) maxLng = lng;
+        if (lat < minLat) minLat = lat;
+        if (lat > maxLat) maxLat = lat;
+      }
+      return { lng: (minLng + maxLng) / 2, lat: (minLat + maxLat) / 2 };
+    }
+
+    function pointInPolygon(point, polygon) {
+      const x = point[0], y = point[1];
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i][0], yi = polygon[i][1];
+        const xj = polygon[j][0], yj = polygon[j][1];
+        const intersect = ((yi > y) !== (yj > y)) &&
+          (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function getFeatureCentroid(geom) {
+      if (!geom || !geom.coordinates) return null;
+      let ring = null;
+      if (geom.type === 'Polygon') ring = geom.coordinates[0];
+      else if (geom.type === 'MultiPolygon') ring = geom.coordinates[0]?.[0];
+      if (!ring || !ring.length) return null;
+      let sumX = 0, sumY = 0;
+      for (let i = 0; i < ring.length; i++) {
+        sumX += ring[i][0];
+        sumY += ring[i][1];
+      }
+      return [sumX / ring.length, sumY / ring.length];
+    }
+
+    function countBuildingsInPolygon(polygon) {
+      if (!mapInstance || !polygon || polygon.length < 3) return null;
+      const srcName = activeOvertureUrl ? 'overture-buildings' : 'openfreemap';
+      const srcLayer = activeOvertureUrl ? activeOvertureLayer : 'building';
+
+      if (!mapInstance.getSource(srcName)) return null;
+
+      let feats = [];
+      try {
+        feats = mapInstance.querySourceFeatures(srcName, { sourceLayer: srcLayer });
+      } catch (_) {
+        return null;
+      }
+
+      if (!feats.length && mapInstance.getZoom() < 13.5) return null;
+
+      const seen = new Set();
+      let count = 0;
+
+      for (const f of feats) {
+        const c = getFeatureCentroid(f.geometry);
+        if (!c) continue;
+        if (!pointInPolygon(c, polygon)) continue;
+
+        const key = (f.id !== undefined && f.id !== null)
+          ? `id:${f.id}`
+          : `xy:${Math.round(c[0] * 25000)},${Math.round(c[1] * 25000)}`;
+
+        if (!seen.has(key)) {
+          seen.add(key);
+          count++;
+        }
+      }
+      return count;
+    }
+
+    function formatArea(areaM2) {
+      if (areaM2 >= 10000) {
+        return `${(areaM2 / 10000).toFixed(2)} ha`;
+      }
+      return `${Math.round(areaM2).toLocaleString('es-VE')} m²`;
+    }
+
+    function formatAreaFull(areaM2) {
+      const m2Txt = `${Math.round(areaM2).toLocaleString('es-VE')} m²`;
+      if (areaM2 >= 10000) {
+        return `${(areaM2 / 10000).toFixed(2)} ha (${m2Txt})`;
+      }
+      return m2Txt;
+    }
+
+    function formatPerimeter(perimM) {
+      if (perimM >= 1000) {
+        return `${(perimM / 1000).toFixed(2)} km`;
+      }
+      return `${Math.round(perimM).toLocaleString('es-VE')} m`;
+    }
+
+    function refreshSectorStats() {
+      if (!appliedPolygon || appliedPolygon.length < 3) {
+        sectorStats = null;
+        elStatsGrid.classList.remove('visible');
+        return;
+      }
+
+      const areaM2 = computeGeodesicAreaM2(appliedPolygon);
+      const perimeterM = computePerimeterM(appliedPolygon);
+      const counted = countBuildingsInPolygon(appliedPolygon);
+
+      const prevHouses = sectorStats?.houses ?? null;
+      const houses = (counted !== null && (counted > 0 || prevHouses === null)) ? counted : prevHouses;
+
+      sectorStats = { areaM2, perimeterM, houses };
+
+      elStatArea.textContent = formatArea(areaM2);
+      elStatPerim.textContent = formatPerimeter(perimeterM);
+      elStatHouses.textContent = houses !== null ? `~${houses.toLocaleString('es-VE')}` : 'Zoom 14+';
+      elStatsGrid.classList.add('visible');
+    }
+
+    // GeoJSON de máscara invertida, borde, borrador y pines
     function buildInvertedMaskGeoJSON(points) {
       const clean = dedupePoints(points || []);
       if (clean.length < 3) return EMPTY_FC;
@@ -605,7 +962,6 @@
       const hole = clean.map((p) => [p[0], p[1]]);
       hole.push([hole[0][0], hole[0][1]]);
 
-      // Exterior antihorario (área > 0), agujero horario (área < 0) según RFC 7946
       if (ringSignedArea(hole) > 0) {
         hole.reverse();
       }
@@ -618,7 +974,7 @@
         if (lat > maxLat) maxLat = lat;
       }
 
-      const margin = 4; // ~440 km alrededor del sector
+      const margin = 4;
       const outer = [
         [Math.max(-179, minLng - margin), Math.max(-84, minLat - margin)],
         [Math.min(179,  maxLng + margin), Math.max(-84, minLat - margin)],
@@ -633,10 +989,7 @@
           {
             type: 'Feature',
             properties: {},
-            geometry: {
-              type: 'Polygon',
-              coordinates: [outer, hole]
-            }
+            geometry: { type: 'Polygon', coordinates: [outer, hole] }
           }
         ]
       };
@@ -689,8 +1042,20 @@
       return { type: 'FeatureCollection', features };
     }
 
+    function buildPinsGeoJSON(pins) {
+      if (!pins || !pins.length) return EMPTY_FC;
+      return {
+        type: 'FeatureCollection',
+        features: pins.map((p, idx) => ({
+          type: 'Feature',
+          properties: { num: String(idx + 1), label: p.label },
+          geometry: { type: 'Point', coordinates: [p.lng, p.lat] }
+        }))
+      };
+    }
+
     // =========================================================================
-    // 4. CONSTRUCTOR DE ESTILO (CASAS ORDENADAS + VÍAS NACIONALES SOBRE MÁSCARA)
+    // 4. CONSTRUCTOR DE ESTILO (SATÉLITE + CASAS + MÁSCARA + VÍAS NACIONALES)
     // =========================================================================
     const PATH_CLASSES = ['track', 'path', 'footway', 'pedestrian', 'steps'];
 
@@ -752,15 +1117,14 @@
       ];
     }
 
-    function buildBuildingLayers(houseStyle, mode) {
-      // Usa UNA sola fuente de edificios para evitar contornos dobles desordenados
+    function buildBuildingLayers(houseStyle, mode, satActive) {
+      if (houseStyle === 'none') return [];
+
       const src = activeOvertureUrl ? 'overture-buildings' : 'openfreemap';
       const srcLayer = activeOvertureUrl ? activeOvertureLayer : 'building';
-
       const effectiveStyle = mode === 'toner' ? 'outline' : houseStyle;
 
       if (effectiveStyle === 'blocks') {
-        // Bloques sólidos con línea blanca fina: separa visualmente casas contiguas
         return [
           {
             id: 'buildings-fill',
@@ -770,7 +1134,7 @@
             minzoom: 11,
             paint: {
               'fill-color': '#475569',
-              'fill-opacity': 0.92
+              'fill-opacity': satActive ? 0.55 : 0.92
             }
           },
           {
@@ -798,7 +1162,7 @@
             minzoom: 11,
             paint: {
               'fill-color': '#94a3b8',
-              'fill-opacity': 1
+              'fill-opacity': satActive ? 0.5 : 1
             }
           },
           {
@@ -810,13 +1174,14 @@
             layout: { 'line-join': 'miter' },
             paint: {
               'line-color': '#0f172a',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 16, 0.65, 18.5, 1.0]
+              'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 16, 0.7, 18.5, 1.05]
             }
           }
         ];
       }
 
       if (effectiveStyle === 'outline') {
+        // Sobre satélite, dejamos el relleno transparente y el borde nítido para ver los techos reales
         return [
           {
             id: 'buildings-fill',
@@ -824,7 +1189,10 @@
             source: src,
             'source-layer': srcLayer,
             minzoom: 11,
-            paint: { 'fill-color': '#ffffff', 'fill-opacity': 1 }
+            paint: {
+              'fill-color': '#ffffff',
+              'fill-opacity': satActive ? 0 : 1
+            }
           },
           {
             id: 'buildings-outline',
@@ -834,8 +1202,8 @@
             minzoom: 12.5,
             layout: { 'line-join': 'miter' },
             paint: {
-              'line-color': '#1e293b',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 16, 0.65, 18.5, 0.95]
+              'line-color': satActive ? '#f8fafc' : '#1e293b',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.45, 16, 0.85, 18.5, 1.2]
             }
           }
         ];
@@ -851,7 +1219,7 @@
           minzoom: 11,
           paint: {
             'fill-color': '#e2e8f0',
-            'fill-opacity': 1
+            'fill-opacity': satActive ? 0.42 : 1
           }
         },
         {
@@ -863,7 +1231,7 @@
           layout: { 'line-join': 'miter' },
           paint: {
             'line-color': '#334155',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 16, 0.6, 18.5, 0.9]
+            'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 16, 0.65, 18.5, 0.95]
           }
         }
       ];
@@ -871,6 +1239,9 @@
 
     function buildCroquisStyle(options = {}) {
       const forExport = Boolean(options.forExport);
+      const satActive = elSatEnable.checked;
+      const satOpacity = Number(elSatOpacity.value) / 100;
+      const satBw = elSatBw.checked;
       const mode = elStyle.value;
       const houseStyle = elHouseStyle.value;
       const showLabels = elLabels.checked;
@@ -879,7 +1250,6 @@
       const keepSecondary = elKeepSecondary.checked;
       const showMaskBorder = elMaskBorder.checked;
 
-      // Separación clave: vías nacionales/principales van ENCIMA de la máscara blanca
       const nationalClasses = keepSecondary
         ? ['motorway', 'trunk', 'primary', 'secondary']
         : ['motorway', 'trunk', 'primary'];
@@ -907,6 +1277,15 @@
         }
       };
 
+      if (satActive) {
+        sources['esri-satellite'] = {
+          type: 'raster',
+          tiles: [ESRI_SATELLITE_TILES],
+          tileSize: 256,
+          maxzoom: 18
+        };
+      }
+
       if (activeOvertureUrl) {
         sources['overture-buildings'] = {
           type: 'vector',
@@ -919,6 +1298,10 @@
           type: 'geojson',
           data: buildDraftGeoJSON(draftPoints)
         };
+        sources['custom-pins'] = {
+          type: 'geojson',
+          data: buildPinsGeoJSON(customPins)
+        };
       }
 
       const layers = [
@@ -929,9 +1312,21 @@
         }
       ];
 
-      // -----------------------------------------------------------------------
-      // A) CAPAS INTERNAS DEL SECTOR (SE BORRAN FUERA DEL POLÍGONO AL LIMPIAR)
-      // -----------------------------------------------------------------------
+      // Capa Satelital Esri (DEBAJO de vectores y DEBAJO de la máscara de recorte)
+      if (satActive) {
+        layers.push({
+          id: 'esri-satellite-layer',
+          type: 'raster',
+          source: 'esri-satellite',
+          paint: {
+            'raster-opacity': satOpacity,
+            'raster-saturation': satBw ? -1 : 0,
+            'raster-contrast': satBw ? 0.14 : 0.05
+          }
+        });
+      }
+
+      // Contexto urbano: áreas verdes, plazas y agua
       if (showContext) {
         layers.push(
           {
@@ -942,7 +1337,7 @@
             filter: ['match', ['get', 'class'], ['park', 'grass', 'cemetery', 'pitch', 'playground', 'school', 'hospital', 'stadium'], true, false],
             paint: {
               'fill-color': mode === 'toner' ? '#ffffff' : '#f1f5f9',
-              'fill-opacity': 1
+              'fill-opacity': satActive ? 0.18 : 1
             }
           },
           {
@@ -952,8 +1347,8 @@
             'source-layer': 'landuse',
             filter: ['match', ['get', 'class'], ['park', 'cemetery', 'pitch', 'playground', 'school', 'hospital', 'stadium'], true, false],
             paint: {
-              'line-color': '#94a3b8',
-              'line-width': 0.75,
+              'line-color': satActive ? '#e2e8f0' : '#94a3b8',
+              'line-width': 0.8,
               'line-dasharray': [3, 2]
             }
           },
@@ -962,7 +1357,10 @@
             type: 'fill',
             source: 'openfreemap',
             'source-layer': 'water',
-            paint: { 'fill-color': mode === 'toner' ? '#f8fafc' : '#e2e8f0' }
+            paint: {
+              'fill-color': mode === 'toner' ? '#f8fafc' : '#e2e8f0',
+              'fill-opacity': satActive ? 0.28 : 1
+            }
           },
           {
             id: 'water-outline',
@@ -978,18 +1376,18 @@
             'source-layer': 'waterway',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
-              'line-color': '#64748b',
-              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.1, 17, 2.8],
+              'line-color': satActive ? '#bae6fd' : '#64748b',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.2, 17, 2.8],
               'line-dasharray': [6, 2]
             }
           }
         );
       }
 
-      // Edificaciones (una sola fuente limpia)
-      layers.push(...buildBuildingLayers(houseStyle, mode));
+      // Edificaciones
+      layers.push(...buildBuildingLayers(houseStyle, mode, satActive));
 
-      // Veredas y caminos peatonales
+      // Veredas y pasos peatonales
       layers.push({
         id: 'paths-dashed',
         type: 'line',
@@ -999,16 +1397,16 @@
         minzoom: 14,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': '#334155',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.7, 18, 1.6],
+          'line-color': satActive ? '#f8fafc' : '#334155',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.75, 18, 1.6],
           'line-dasharray': [2.5, 2.5]
         }
       });
 
-      // Vías locales (calles internas del sector)
+      // Vías locales (se recortan con la máscara)
       layers.push(...buildRoadLayers('local-roads', localFilter, mode));
 
-      // Etiquetas locales (calles internas, sectores, ríos, casas y POIs)
+      // Etiquetas locales
       if (showLabels) {
         if (showContext) {
           layers.push({
@@ -1050,7 +1448,7 @@
             paint: {
               'text-color': '#0f172a',
               'text-halo-color': '#ffffff',
-              'text-halo-width': 2.2
+              'text-halo-width': 2.3
             }
           },
           {
@@ -1068,9 +1466,9 @@
               'text-max-width': 9
             },
             paint: {
-              'text-color': '#1e293b',
+              'text-color': '#0f172a',
               'text-halo-color': '#ffffff',
-              'text-halo-width': 2.5
+              'text-halo-width': 2.6
             }
           },
           {
@@ -1087,7 +1485,7 @@
             paint: {
               'text-color': '#0f172a',
               'text-halo-color': '#ffffff',
-              'text-halo-width': 1.5
+              'text-halo-width': 1.8
             }
           }
         );
@@ -1103,10 +1501,10 @@
             filter: ['match', ['get', 'class'], ['school', 'college', 'hospital', 'clinic', 'place_of_worship', 'park', 'stadium', 'pitch', 'police', 'fire_station', 'town_hall', 'fuel', 'bus_station'], true, false],
             minzoom: 14.5,
             paint: {
-              'circle-radius': 3,
+              'circle-radius': 3.2,
               'circle-color': '#0f172a',
               'circle-stroke-color': '#ffffff',
-              'circle-stroke-width': 1.2
+              'circle-stroke-width': 1.4
             }
           },
           {
@@ -1120,30 +1518,25 @@
               'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name'], ''],
               'text-font': ['Noto Sans Regular'],
               'text-size': 10,
-              'text-offset': [0, 0.8],
+              'text-offset': [0, 0.85],
               'text-anchor': 'top',
               'text-max-width': 8
             },
             paint: {
               'text-color': '#0f172a',
               'text-halo-color': '#ffffff',
-              'text-halo-width': 2
+              'text-halo-width': 2.2
             }
           }
         );
       }
 
-      // -----------------------------------------------------------------------
-      // B) MÁSCARA BLANCA DE LIMPIEZA (OCULTA TODO LO EXTERIOR AL SECTOR)
-      // -----------------------------------------------------------------------
+      // MÁSCARA BLANCA DE LIMPIEZA (OCULTA TODO LO EXTERIOR AL SECTOR, INCLUIDO SATÉLITE)
       layers.push({
         id: 'sector-mask-fill',
         type: 'fill',
         source: 'sector-mask',
-        paint: {
-          'fill-color': '#ffffff',
-          'fill-opacity': 1
-        }
+        paint: { 'fill-color': '#ffffff', 'fill-opacity': 1 }
       });
 
       if (showMaskBorder) {
@@ -1152,16 +1545,14 @@
           type: 'line',
           source: 'sector-border',
           paint: {
-            'line-color': '#475569',
-            'line-width': 1.6,
+            'line-color': '#334155',
+            'line-width': 1.8,
             'line-dasharray': [5, 3]
           }
         });
       }
 
-      // -----------------------------------------------------------------------
-      // C) VÍAS NACIONALES Y SUS NOMBRES (SIEMPRE VISIBLES ENCIMA DE LA MÁSCARA)
-      // -----------------------------------------------------------------------
+      // VÍAS NACIONALES SIEMPRE ENCIMA DE LA MÁSCARA
       layers.push(...buildRoadLayers('national-roads', nationalFilter, mode));
 
       if (showLabels) {
@@ -1189,9 +1580,7 @@
         });
       }
 
-      // -----------------------------------------------------------------------
-      // D) VISTA PREVIA INTERACTIVA DE DIBUJO (SOLO EN PANTALLA, NO EN PNG/PDF)
-      // -----------------------------------------------------------------------
+      // CAPAS INTERACTIVAS SOLO EN PANTALLA (BORRADOR + PINES NUMERADOS)
       if (!forExport) {
         layers.push(
           {
@@ -1199,21 +1588,14 @@
             type: 'fill',
             source: 'mask-draft',
             filter: ['==', ['get', 'kind'], 'poly'],
-            paint: {
-              'fill-color': '#0284c7',
-              'fill-opacity': 0.14
-            }
+            paint: { 'fill-color': '#0284c7', 'fill-opacity': 0.14 }
           },
           {
             id: 'mask-draft-line',
             type: 'line',
             source: 'mask-draft',
             filter: ['==', ['get', 'kind'], 'line'],
-            paint: {
-              'line-color': '#0284c7',
-              'line-width': 2.4,
-              'line-dasharray': [4, 2]
-            }
+            paint: { 'line-color': '#0284c7', 'line-width': 2.4, 'line-dasharray': [4, 2] }
           },
           {
             id: 'mask-draft-vertices',
@@ -1225,6 +1607,32 @@
               'circle-color': '#f59e0b',
               'circle-stroke-color': '#0f172a',
               'circle-stroke-width': 1.8
+            }
+          },
+          {
+            id: 'custom-pins-circles',
+            type: 'circle',
+            source: 'custom-pins',
+            paint: {
+              'circle-radius': 11,
+              'circle-color': '#e11d48',
+              'circle-stroke-color': '#ffffff',
+              'circle-stroke-width': 2.5
+            }
+          },
+          {
+            id: 'custom-pins-numbers',
+            type: 'symbol',
+            source: 'custom-pins',
+            layout: {
+              'text-field': ['get', 'num'],
+              'text-font': ['Noto Sans Bold'],
+              'text-size': 11,
+              'text-allow-overlap': true,
+              'text-ignore-placement': true
+            },
+            paint: {
+              'text-color': '#ffffff'
             }
           }
         );
@@ -1239,35 +1647,76 @@
     }
 
     // =========================================================================
-    // 5. CONTROLES DE LA HERRAMIENTA DE LIMPIEZA DE SECTOR
+    // 5. CONTROLES INTERACTIVOS (SATÉLITE EN VIVO, RECORTE Y PINES)
     // =========================================================================
-    function syncMaskUI() {
+    elSatEnable.addEventListener('change', () => {
+      elSatControls.style.display = elSatEnable.checked ? 'flex' : 'none';
+      refreshStyle();
+    });
+
+    elSatOpacity.addEventListener('input', () => {
+      const pct = Number(elSatOpacity.value);
+      elSatOpacityVal.textContent = `${pct}%`;
+      if (mapInstance && mapInstance.getLayer('esri-satellite-layer')) {
+        mapInstance.setPaintProperty('esri-satellite-layer', 'raster-opacity', pct / 100);
+      }
+    });
+
+    elSatBw.addEventListener('change', () => {
+      if (mapInstance && mapInstance.getLayer('esri-satellite-layer')) {
+        mapInstance.setPaintProperty('esri-satellite-layer', 'raster-saturation', elSatBw.checked ? -1 : 0);
+        mapInstance.setPaintProperty('esri-satellite-layer', 'raster-contrast', elSatBw.checked ? 0.14 : 0.05);
+      }
+    });
+
+    function syncInteractionUI() {
+      // Banner flotante en el mapa
       if (isDrawingMask) {
-        elDrawBanner.style.display = 'block';
+        elModeBanner.className = 'mode-banner';
+        elModeBanner.textContent = 'MODO RECORTE: Haz clic rodeando el sector · Doble clic o pulsa "Aplicar limpieza"';
+        elModeBanner.style.display = 'block';
+      } else if (isAddingPin) {
+        elModeBanner.className = 'mode-banner pin-mode';
+        elModeBanner.textContent = 'MODO PINES: Haz clic en el mapa para colocar el marcador numerado';
+        elModeBanner.style.display = 'block';
+      } else {
+        elModeBanner.style.display = 'none';
+      }
+
+      // Cursor del mapa
+      if (mapInstance) {
+        mapInstance.getCanvas().style.cursor = (isDrawingMask || isAddingPin) ? 'crosshair' : '';
+      }
+
+      // Controles de recorte
+      if (isDrawingMask) {
         elDrawActions.style.display = 'flex';
         btnDrawMask.style.display = 'none';
         btnClearMask.style.display = 'none';
         btnApplyMask.disabled = draftPoints.length < 3;
         btnUndoPoint.disabled = draftPoints.length === 0;
-        elMaskHint.className = 'mask-hint active';
-        elMaskHint.textContent = `Puntos marcados: ${draftPoints.length}. Marca al menos 3 rodeando el sector y pulsa "Aplicar limpieza".`;
+        elMaskHint.className = 'hint active';
+        elMaskHint.textContent = `Puntos marcados: ${draftPoints.length}. Marca al menos 3 rodeando el sector.`;
       } else if (appliedPolygon) {
-        elDrawBanner.style.display = 'none';
         elDrawActions.style.display = 'none';
         btnDrawMask.style.display = 'block';
         btnDrawMask.textContent = 'Redibujar límite';
         btnClearMask.style.display = 'block';
-        elMaskHint.className = 'mask-hint active';
-        elMaskHint.textContent = 'Sector aislado: lados borrados y vías nacionales conservadas. Así saldrá al imprimir.';
+        elMaskHint.className = 'hint active';
+        elMaskHint.textContent = 'Sector aislado con vías nacionales activas y ficha calculada.';
       } else {
-        elDrawBanner.style.display = 'none';
         elDrawActions.style.display = 'none';
         btnDrawMask.style.display = 'block';
         btnDrawMask.textContent = 'Dibujar límite del sector';
         btnClearMask.style.display = 'none';
-        elMaskHint.className = 'mask-hint';
-        elMaskHint.textContent = 'Borra todo fuera de tu sector y deja intactas las carreteras nacionales.';
+        elMaskHint.className = 'hint';
+        elMaskHint.textContent = 'Rodea tu sector para borrar los lados, conservar vías nacionales y calcular área + casas.';
       }
+
+      // Controles de pines
+      btnAddPin.classList.toggle('active', isAddingPin);
+      btnAddPin.textContent = isAddingPin ? 'Terminar de colocar pines' : 'Colocar pin en el mapa';
+      btnClearPins.style.display = customPins.length > 0 ? 'block' : 'none';
     }
 
     function updateDraftSource() {
@@ -1276,19 +1725,51 @@
       if (src) src.setData(buildDraftGeoJSON(draftPoints));
     }
 
+    function updatePinsSourceAndList() {
+      if (mapInstance) {
+        const src = mapInstance.getSource('custom-pins');
+        if (src) src.setData(buildPinsGeoJSON(customPins));
+      }
+
+      elPinList.innerHTML = '';
+      customPins.forEach((pin, idx) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span class="pin-num">${idx + 1}</span>
+          <span class="pin-text" title="${pin.label.replace(/"/g, '&quot;')}">${pin.label}</span>
+        `;
+        const delBtn = document.createElement('button');
+        delBtn.className = 'pin-del';
+        delBtn.textContent = '×';
+        delBtn.title = 'Eliminar pin';
+        delBtn.addEventListener('click', () => {
+          customPins.splice(idx, 1);
+          updatePinsSourceAndList();
+          syncInteractionUI();
+        });
+        li.appendChild(delBtn);
+        elPinList.appendChild(li);
+      });
+    }
+
+    function stopPinMode() {
+      isAddingPin = false;
+    }
+
     function startDrawingMask() {
       if (!mapInstance) return;
-      // Si ya había un recorte activo, lo quitamos temporalmente para ver todo al redibujar
+      stopPinMode();
       if (appliedPolygon) {
         appliedPolygon = null;
+        sectorStats = null;
+        elStatsGrid.classList.remove('visible');
         refreshStyle();
       }
       isDrawingMask = true;
       draftPoints = [];
-      mapInstance.getCanvas().style.cursor = 'crosshair';
       mapInstance.doubleClickZoom.disable();
       updateDraftSource();
-      syncMaskUI();
+      syncInteractionUI();
     }
 
     function applyCurrentMask() {
@@ -1298,31 +1779,32 @@
       appliedPolygon = clean;
       draftPoints = [];
       isDrawingMask = false;
-      mapInstance.getCanvas().style.cursor = '';
       mapInstance.doubleClickZoom.enable();
       refreshStyle();
-      syncMaskUI();
+      refreshSectorStats();
+      mapInstance.once('idle', refreshSectorStats);
+      syncInteractionUI();
     }
 
     function cancelDrawingMask() {
       if (!mapInstance) return;
       isDrawingMask = false;
       draftPoints = [];
-      mapInstance.getCanvas().style.cursor = '';
       mapInstance.doubleClickZoom.enable();
       updateDraftSource();
-      syncMaskUI();
+      syncInteractionUI();
     }
 
     function clearAppliedMask() {
       if (!mapInstance) return;
       appliedPolygon = null;
+      sectorStats = null;
       draftPoints = [];
       isDrawingMask = false;
-      mapInstance.getCanvas().style.cursor = '';
       mapInstance.doubleClickZoom.enable();
+      elStatsGrid.classList.remove('visible');
       refreshStyle();
-      syncMaskUI();
+      syncInteractionUI();
     }
 
     btnDrawMask.addEventListener('click', startDrawingMask);
@@ -1332,7 +1814,20 @@
     btnUndoPoint.addEventListener('click', () => {
       draftPoints.pop();
       updateDraftSource();
-      syncMaskUI();
+      syncInteractionUI();
+    });
+
+    btnAddPin.addEventListener('click', () => {
+      if (!mapInstance) return;
+      if (isDrawingMask) cancelDrawingMask();
+      isAddingPin = !isAddingPin;
+      syncInteractionUI();
+    });
+
+    btnClearPins.addEventListener('click', () => {
+      customPins = [];
+      updatePinsSourceAndList();
+      syncInteractionUI();
     });
 
     // =========================================================================
@@ -1340,8 +1835,8 @@
     // =========================================================================
     function fitSheetFrame() {
       const spec = PAPER_SPECS[elFormat.value];
-      const availW = Math.max(300, elWorkspace.clientWidth - 40);
-      const availH = Math.max(260, elWorkspace.clientHeight - 68);
+      const availW = Math.max(300, elWorkspace.clientWidth - 36);
+      const availH = Math.max(260, elWorkspace.clientHeight - 66);
       const scale = Math.min(availW / spec.w, availH / spec.h);
 
       elFrame.style.width = `${Math.floor(spec.w * scale)}px`;
@@ -1362,7 +1857,7 @@
 
       if (z < 14.5) {
         elStatus.className = 'status-box warn';
-        elStatus.textContent = 'Zoom alejado: acerca a zoom 16–17.5 para ver cada casa bien separada y detallada.';
+        elStatus.textContent = 'Zoom alejado: acerca a zoom 16–17.5 para ver cada casa bien detallada y contarlas con precisión.';
       } else {
         elStatus.className = 'status-box';
         elStatus.textContent = 'Encuadre óptimo. Lo que ves dentro del marco blanco es exactamente lo que saldrá impreso.';
@@ -1380,7 +1875,7 @@
       const map = new maplibregl.Map({
         container: 'map',
         style: buildCroquisStyle({ forExport: false }),
-        center: [-63.1868, 9.8221], // Brisas del Morichal, Maturín
+        center: [-63.1819, 9.7453], // Centro de Maturín, Monagas
         zoom: 16.5,
         maxZoom: 19.5,
         maxPitch: 0,
@@ -1392,10 +1887,20 @@
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
       map.on('click', (e) => {
-        if (!isDrawingMask) return;
-        draftPoints.push([e.lngLat.lng, e.lngLat.lat]);
-        updateDraftSource();
-        syncMaskUI();
+        if (isDrawingMask) {
+          draftPoints.push([e.lngLat.lng, e.lngLat.lat]);
+          updateDraftSource();
+          syncInteractionUI();
+          return;
+        }
+        if (isAddingPin) {
+          const rawLabel = elPinLabelInput.value.trim();
+          const label = rawLabel || `Punto de referencia ${customPins.length + 1}`;
+          customPins.push({ lng: e.lngLat.lng, lat: e.lngLat.lat, label });
+          elPinLabelInput.value = '';
+          updatePinsSourceAndList();
+          syncInteractionUI();
+        }
       });
 
       map.on('dblclick', (e) => {
@@ -1407,12 +1912,17 @@
       });
 
       map.on('move', updateMapInfo);
+      map.on('idle', () => {
+        if (appliedPolygon) refreshSectorStats();
+      });
+
       map.on('load', () => {
         updateMapInfo();
         btnDrawMask.disabled = false;
+        btnAddPin.disabled = false;
         btnExportPng.disabled = false;
         btnPrint.disabled = false;
-        syncMaskUI();
+        syncInteractionUI();
       });
     }
 
@@ -1486,7 +1996,7 @@
     });
 
     // =========================================================================
-    // 8. MOTOR DE RENDERIZADO 300 DPI (INCLUYE LIMPIEZA DE SECTOR)
+    // 8. MOTOR DE RENDERIZADO 300 DPI (SATÉLITE, CENSO, PINES, LEYENDA Y QR)
     // =========================================================================
     function pickNiceScaleMeters(targetMeters) {
       const steps = [10, 20, 25, 50, 100, 150, 200, 250, 500, 1000, 2000, 5000];
@@ -1495,6 +2005,47 @@
         if (Math.abs(s - targetMeters) < Math.abs(best - targetMeters)) best = s;
       }
       return best;
+    }
+
+    function drawQrCard(ctx, url, rightX, bottomY) {
+      if (typeof qrcode !== 'function') return;
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const qrTargetPx = 156;
+      const cell = Math.max(3, Math.floor(qrTargetPx / count));
+      const qrSize = cell * count;
+      const padBox = 14;
+      const captionH = 30;
+      const cardW = qrSize + padBox * 2;
+      const cardH = qrSize + padBox * 2 + captionH;
+
+      const x = rightX - cardW;
+      const y = bottomY - cardH;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.fillRect(x, y, cardW, cardH);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, cardW, cardH);
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(x + padBox + c * cell, y + padBox + r * cell, cell, cell);
+          }
+        }
+      }
+
+      ctx.font = 'bold 17px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('UBICACIÓN GPS', x + cardW / 2, y + padBox + qrSize + captionH / 2 + 2);
+      ctx.restore();
     }
 
     async function renderHighResCanvas() {
@@ -1528,7 +2079,7 @@
 
       try {
         await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('Tiempo de espera agotado descargando teselas.')), 35000);
+          const timer = setTimeout(() => reject(new Error('Tiempo de espera agotado descargando teselas.')), 45000);
           exportMap.once('idle', () => {
             clearTimeout(timer);
             resolve();
@@ -1550,18 +2101,54 @@
 
         const W = outCanvas.width;
         const H = outCanvas.height;
+        const scaleX = W / spec.w;
+        const scaleY = H / spec.h;
         const pad = Math.round(W * 0.018);
 
+        // 1) Dibujar pines numerados nítidos a 300 DPI sobre sus coordenadas exactas
+        if (customPins.length > 0) {
+          ctx.save();
+          customPins.forEach((pin, idx) => {
+            const pt = exportMap.project([pin.lng, pin.lat]);
+            const px = pt.x * scaleX;
+            const py = pt.y * scaleY;
+            if (px < pad || px > W - pad || py < pad || py > H - pad) return;
+
+            const r = 24;
+            // Sombra sutil para destacar sobre satélite o líneas
+            ctx.beginPath();
+            ctx.arc(px + 2, py + 3, r + 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(idx + 1), px, py + 1);
+          });
+          ctx.restore();
+        }
+
+        // 2) Marco exterior, Flecha de Norte y Barra de Escala real
         if (elScale.checked) {
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = Math.max(3, Math.round(W * 0.0014));
           ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-          // Flecha de Norte
+          // Flecha de Norte (esquina superior derecha)
           const nx = W - pad - 72;
           const ny = pad + 88;
           ctx.save();
-          ctx.fillStyle = 'rgba(255,255,255,0.94)';
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
           ctx.beginPath();
           ctx.arc(nx, ny, 44, 0, Math.PI * 2);
           ctx.fill();
@@ -1583,9 +2170,9 @@
           ctx.fillText('N', nx, ny + 32);
           ctx.restore();
 
-          // Barra de escala real por proyección Mercator
+          // Barra de escala real (esquina inferior izquierda)
           const dist100CssPx = exportMap.unproject([0, spec.h / 2]).distanceTo(exportMap.unproject([100, spec.h / 2]));
-          const metersPerCanvasPx = (dist100CssPx / 100) / spec.ratio;
+          const metersPerCanvasPx = (dist100CssPx / 100) / scaleX;
           const niceMeters = pickNiceScaleMeters(metersPerCanvasPx * (W * 0.13));
           const barPx = Math.round(niceMeters / metersPerCanvasPx);
 
@@ -1593,10 +2180,10 @@
           const sy = H - pad - 44;
 
           ctx.save();
-          ctx.fillStyle = 'rgba(255,255,255,0.94)';
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
           ctx.fillRect(sx - 16, sy - 42, barPx + 42, 62);
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 2.5;
           ctx.strokeRect(sx - 16, sy - 42, barPx + 42, 62);
 
           ctx.fillStyle = '#0f172a';
@@ -1615,40 +2202,140 @@
           ctx.restore();
         }
 
-        // Título opcional
+        // 3) Columna superior izquierda apilada sin solapamientos: Título → Ficha Censo → Leyenda
+        let leftY = pad + 26;
+        const leftX = pad + 26;
+
         const titleText = elTitle.value.trim();
         if (titleText) {
           ctx.save();
           ctx.font = 'bold 38px system-ui, sans-serif';
           const metrics = ctx.measureText(titleText);
           const boxW = Math.min(W - pad * 4 - 160, metrics.width + 48);
-          const tx = pad + 26;
-          const ty = pad + 26;
+          const boxH = 68;
 
-          ctx.fillStyle = 'rgba(255,255,255,0.95)';
-          ctx.fillRect(tx, ty, boxW, 70);
+          ctx.fillStyle = 'rgba(255,255,255,0.96)';
+          ctx.fillRect(leftX, leftY, boxW, boxH);
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 3;
-          ctx.strokeRect(tx, ty, boxW, 70);
+          ctx.strokeRect(leftX, leftY, boxW, boxH);
 
           ctx.fillStyle = '#0f172a';
           ctx.textBaseline = 'middle';
-          ctx.fillText(titleText, tx + 24, ty + 36, boxW - 48);
+          ctx.fillText(titleText, leftX + 24, leftY + boxH / 2 + 1, boxW - 48);
+          ctx.restore();
+          leftY += boxH + 14;
+        }
+
+        if (sectorStats && elPrintStats.checked) {
+          ctx.save();
+          const housesTxt = sectorStats.houses !== null
+            ? `~${sectorStats.houses.toLocaleString('es-VE')}`
+            : 'N/D';
+          const statsLine =
+            `Área: ${formatAreaFull(sectorStats.areaM2)}  ·  Perímetro: ${formatPerimeter(sectorStats.perimeterM)}  ·  Edificaciones est.: ${housesTxt}`;
+
+          ctx.font = 'bold 21px system-ui, sans-serif';
+          const m = ctx.measureText(statsLine);
+          const boxW = Math.min(W - pad * 4 - 160, m.width + 38);
+          const boxH = 48;
+
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
+          ctx.fillRect(leftX, leftY, boxW, boxH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(leftX, leftY, boxW, boxH);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(statsLine, leftX + 19, leftY + boxH / 2 + 1, boxW - 38);
+          ctx.restore();
+          leftY += boxH + 14;
+        }
+
+        if (customPins.length > 0) {
+          ctx.save();
+          const maxItems = Math.min(customPins.length, 12);
+          const rowH = 34;
+          const headerH = 38;
+          const boxPad = 16;
+
+          ctx.font = '21px system-ui, sans-serif';
+          let maxTextW = 240;
+          for (let i = 0; i < maxItems; i++) {
+            const w = ctx.measureText(customPins[i].label).width;
+            if (w > maxTextW) maxTextW = w;
+          }
+
+          const boxW = Math.min(620, maxTextW + 78);
+          const boxH = headerH + maxItems * rowH + boxPad;
+
+          ctx.fillStyle = 'rgba(255,255,255,0.96)';
+          ctx.fillRect(leftX, leftY, boxW, boxH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(leftX, leftY, boxW, boxH);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 20px system-ui, sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('REFERENCIAS MARCADAS', leftX + 16, leftY + 22);
+
+          ctx.beginPath();
+          ctx.moveTo(leftX, leftY + headerH);
+          ctx.lineTo(leftX + boxW, leftY + headerH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          for (let i = 0; i < maxItems; i++) {
+            const cy = leftY + headerH + 22 + i * rowH;
+            const cx = leftX + 28;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(i + 1), cx, cy + 1);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '20px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(customPins[i].label, leftX + 52, cy + 1, boxW - 66);
+          }
           ctx.restore();
         }
 
-        // Atribución de licencias abiertas
+        // 4) Atribución de licencias abiertas (esquina inferior derecha)
+        const attr = elSatEnable.checked
+          ? '© OpenStreetMap · © Overture Maps · © Esri World Imagery'
+          : '© OpenStreetMap contributors · © Overture Maps Foundation';
+
         ctx.save();
-        const attr = '© OpenStreetMap contributors · © Overture Maps Foundation';
-        ctx.font = '20px system-ui, sans-serif';
+        ctx.font = '19px system-ui, sans-serif';
         const attrW = ctx.measureText(attr).width + 26;
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.fillRect(W - pad - attrW - 14, H - pad - 40, attrW, 30);
+        const attrH = 30;
+        const attrY = H - pad - attrH - 12;
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        ctx.fillRect(W - pad - attrW - 14, attrY, attrW, attrH);
         ctx.fillStyle = '#334155';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(attr, W - pad - 24, H - pad - 25);
+        ctx.fillText(attr, W - pad - 24, attrY + attrH / 2);
         ctx.restore();
+
+        // 5) Código QR con ubicación GPS exacta (encima de la atribución)
+        if (elQr.checked) {
+          const gpsPoint = appliedPolygon
+            ? computePolygonCenter(appliedPolygon)
+            : mapInstance.getCenter();
+          const gpsUrl = `https://www.google.com/maps?q=${gpsPoint.lat.toFixed(6)},${gpsPoint.lng.toFixed(6)}`;
+          drawQrCard(ctx, gpsUrl, W - pad - 18, attrY - 14);
+        }
 
         return outCanvas;
       } finally {
@@ -1661,7 +2348,7 @@
       btnExportPng.disabled = true;
       btnPrint.disabled = true;
       elStatus.className = 'status-box';
-      elStatus.textContent = 'Renderizando croquis a 300 DPI...';
+      elStatus.textContent = 'Renderizando croquis a 300 DPI (descargando teselas y generando QR)...';
 
       try {
         const canvas = await renderHighResCanvas();
